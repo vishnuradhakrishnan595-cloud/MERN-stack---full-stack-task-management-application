@@ -1,114 +1,110 @@
+import { useNavigate } from "react-router-dom";
+import { CheckCircle2, CheckSquare, Clock3, ListChecks, Plus } from "lucide-react";
+import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-import {
-  CheckSquare,
-  CheckCircle2,
-  Clock,
-  LayoutDashboard,
-  Plus,
-  Search,
-} from "lucide-react";
-
-import Sidebar from "../components/layout/Sidebar";
 import Header from "../components/layout/Header";
 import TaskCard from "../components/tasks/TaskCard";
-
-const tasks = [
-  {
-    id: 1,
-    title: "Build React Dashboard",
-    category: "Development",
-    priority: "High",
-    status: "In Progress",
-  },
-  {
-    id: 2,
-    title: "Learn Express.js",
-    category: "Learning",
-    priority: "Medium",
-    status: "Pending",
-  },
-  {
-    id: 3,
-    title: "Design Login Page",
-    category: "Design",
-    priority: "Low",
-    status: "Completed",
-  },
-];
-
-const stats = [
-  { title: "Total Tasks", value: "24", icon: CheckSquare },
-  { title: "Completed", value: "12", icon: CheckCircle2 },
-  { title: "In Progress", value: "08", icon: Clock },
-  { title: "Pending", value: "04", icon: LayoutDashboard },
-];
+import Button from "../components/common/Button";
+import useTasks from "../hooks/useTasks";
 
 function Dashboard() {
+  const navigate = useNavigate();
+  const { tasks, stats } = useTasks();
+  const recentTasks = [...tasks].sort((a, b) => b.id - a.id).slice(0, 4);
+
+  const statCards = [
+    { title: "Total tasks", value: stats.total, icon: CheckSquare, color: "bg-violet-50 text-primary" },
+    { title: "Completed", value: stats.completed, icon: CheckCircle2, color: "bg-emerald-50 text-emerald-600" },
+    { title: "In progress", value: stats.inProgress, icon: Clock3, color: "bg-blue-50 text-blue-600" },
+    { title: "Pending", value: stats.pending, icon: ListChecks, color: "bg-amber-50 text-amber-600" },
+  ];
+
+  const chartData = [
+    { name: "Pending", tasks: stats.pending, fill: "#F59E0B" },
+    { name: "In progress", tasks: stats.inProgress, fill: "#3B82F6" },
+    { name: "Completed", tasks: stats.completed, fill: "#7657F6" },
+  ];
+
   return (
-    <div className="min-h-screen bg-background md:flex">
-      <Sidebar />
+    <>
+      <Header title="Dashboard" subtitle="Welcome back. Here is an overview of your work." />
 
-      <main className="flex-1 p-6 md:p-10">
-        <Header />
-
-        {/* Statistics */}
-        <section className="mb-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {stats.map((item) => {
-            const Icon = item.icon;
-
-            return (
-              <div
-                key={item.title}
-                className="rounded-2xl bg-white p-6 shadow-sm"
-              >
-                <div className="mb-4 flex items-center justify-between">
-                  <p className="text-gray-500">{item.title}</p>
-                  <Icon className="text-primary" size={22} />
+      <section className="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {statCards.map((item) => {
+          const Icon = item.icon;
+          return (
+            <article key={item.title} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(23,21,45,0.04)]">
+              <div className="flex items-center justify-between">
+                <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${item.color}`}>
+                  <Icon size={21} />
                 </div>
-
-                <h3 className="text-3xl font-bold text-dark">
-                  {item.value}
-                </h3>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Overview</span>
               </div>
-            );
-          })}
-        </section>
+              <p className="mt-5 text-sm font-medium text-slate-500">{item.title}</p>
+              <p className="mt-1 text-3xl font-black text-dark">{item.value}</p>
+            </article>
+          );
+        })}
+      </section>
 
-        {/* Recent Tasks */}
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h3 className="text-xl font-bold text-dark">
-                Recent Tasks
-              </h3>
-              <p className="mt-1 text-sm text-gray-500">
-                Manage your latest activities.
-              </p>
+      <section className="mb-7 grid gap-5 xl:grid-cols-[1.55fr_0.85fr]">
+        <article className="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(23,21,45,0.04)] sm:p-6">
+          <div className="mb-6">
+            <h2 className="font-bold text-dark">Task statistics</h2>
+            <p className="mt-1 text-sm text-slate-500">Tasks by current status</p>
+          </div>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData} margin={{ top: 5, right: 5, bottom: 5, left: -20 }}>
+                <CartesianGrid stroke="#EEF0F5" strokeDasharray="4 4" vertical={false} />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "#64748B", fontSize: 12 }} />
+                <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "#94A3B8", fontSize: 12 }} />
+                <Tooltip cursor={{ fill: "#F8F7FC" }} contentStyle={{ borderRadius: 12, border: "1px solid #EEF0F5", boxShadow: "0 8px 30px rgba(23,21,45,.08)" }} />
+                <Bar dataKey="tasks" radius={[8, 8, 0, 0]} maxBarSize={58} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </article>
+
+        <article className="flex flex-col justify-between rounded-2xl bg-dark p-6 text-white shadow-xl shadow-dark/10">
+          <div>
+            <p className="text-sm font-medium text-slate-300">Overall completion</p>
+            <p className="mt-3 text-5xl font-black">{stats.completion}%</p>
+          </div>
+          <div>
+            <div className="mb-3 h-2 overflow-hidden rounded-full bg-white/10">
+              <div className="h-full rounded-full bg-lavender transition-all" style={{ width: `${stats.completion}%` }} />
             </div>
-
-            <button className="flex items-center gap-2 rounded-xl bg-primary px-4 py-3 text-white">
-              <Plus size={18} />
-              Add Task
-            </button>
+            <p className="text-sm leading-6 text-slate-300">
+              {stats.completed} of {stats.total} tasks are complete. Keep the momentum going.
+            </p>
           </div>
+        </article>
+      </section>
 
-          <div className="mb-5 flex items-center gap-3 rounded-xl border p-3">
-            <Search size={20} className="text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search tasks..."
-              className="w-full outline-none"
-            />
+      <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(23,21,45,0.04)] sm:p-6">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-dark">Recent tasks</h2>
+            <p className="mt-1 text-sm text-slate-500">Your latest task activity</p>
           </div>
-
-          <div className="space-y-4">
-            {tasks.map((task) => (
-              <TaskCard key={task.id} task={task} />
+          <Button icon={Plus} onClick={() => navigate("/tasks")}>
+            Add task
+          </Button>
+        </div>
+        {recentTasks.length ? (
+          <div className="grid gap-4 lg:grid-cols-2">
+            {recentTasks.map((task) => (
+              <TaskCard key={task.id} task={task} compact />
             ))}
           </div>
-        </section>
-      </main>
-    </div>
+        ) : (
+          <div className="rounded-xl bg-slate-50 py-10 text-center text-sm text-slate-500">
+            No tasks yet.
+          </div>
+        )}
+      </section>
+    </>
   );
 }
 
