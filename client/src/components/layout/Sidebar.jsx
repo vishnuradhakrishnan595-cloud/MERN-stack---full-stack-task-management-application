@@ -62,7 +62,7 @@ function Sidebar() {
         <div className="mb-8 flex items-center justify-between px-2">
           <NavLink
             to="/dashboard"
-            class="text-2xl font-black tracking-tight"
+            className="text-2xl font-black tracking-tight"
           >
             Dev
             <span className="text-lavender">Task</span>
@@ -102,10 +102,10 @@ function Sidebar() {
 
         <div className="mt-auto rounded-2xl border border-white/10 bg-white/[0.06] p-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-lavender text-sm font-bold text-dark">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lavender text-sm font-bold text-dark">
               {user?.name?.charAt(0).toUpperCase() || "D"}
             </div>
-            <div class="min-w-0 flex-1">
+            <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">
                 {user?.name || "DevTask User"}
               </p>

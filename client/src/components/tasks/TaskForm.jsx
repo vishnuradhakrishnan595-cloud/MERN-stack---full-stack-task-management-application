@@ -28,7 +28,6 @@ function TaskForm({ task, onSubmit, onCancel }) {
   };
 
   const handleSubmit = (event) => {
-    event.preventEvent?.();
     event.preventDefault();
     const nextErrors = {};
     if (!form.title.trim()) nextErrors.title = "Task title is required.";
@@ -62,7 +61,7 @@ function TaskForm({ task, onSubmit, onCancel }) {
           </select>
         </label>
         <label>
-          <span class="text-sm font-semibold text-dark">Status</span>
+          <span className="text-sm font-semibold text-dark">Status</span>
           <select name="status" value={form.status} onChange={handleChange} className={selectClass}>
             {STATUSES.map((status) => <option key={status}>{status}</option>)}
           </select>
@@ -77,6 +76,7 @@ function TaskForm({ task, onSubmit, onCancel }) {
         <Button type="submit">{task ? "Save changes" : "Create task"}</Button>
       </div>
     </form>
-  );}
+  );
+}
 
 export default TaskForm;
